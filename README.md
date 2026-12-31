@@ -39,3 +39,5 @@ It's inspired by the [Micro Journal Rev.4](https://github.com/unkyulee/micro-jou
 ### Resources
 - [Reddit](https://www.reddit.com/r/writerDeck/search/?q=%22Omega+Deck%22)
 - [Onshape](https://cad.onshape.com/documents/4c4202efe9bf0bd5a2252168/)
+- [5-inch display: Waveshare 5inch HDMI LCD (H) V4](https://www.waveshare.com/5inch-hdmi-lcd-h-v4.htm)
+- [5-inch display wiki and drawings](https://www.waveshare.com/wiki/5inch_HDMI_LCD_(H)_V4)

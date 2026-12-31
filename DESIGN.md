@@ -37,7 +37,7 @@ Rationale: the enclosure locates the display, keyboard halves, wrist rest, and c
 
 ## Display and front-panel assembly
 
-Use the Waveshare 5inch HDMI LCD (H) V4 (SKU 20109): 5-inch 800×480 capacitive panel, 121.00 × 89.48 mm overall outline, 108.00 × 64.80 mm active area, 5 V micro-USB power, and HDMI input.
+Use the [Waveshare 5inch HDMI LCD (H) V4](https://www.waveshare.com/5inch-hdmi-lcd-h-v4.htm) ([wiki and drawings](https://www.waveshare.com/wiki/5inch_HDMI_LCD_(H)_V4)) (SKU 20109): 5-inch 800×480 capacitive panel, 121.00 × 89.48 mm overall outline, 108.00 × 64.80 mm active area, 5 V micro-USB power, and HDMI input.
 
 Place the panel behind the top plate from the inside. The panel outline is larger than the opening in both directions, so it cannot pass through the front; the top plate acts as the bezel. Center the active area in the opening, check that the opening does not cover any active pixels, and attach the panel to the underside of the top plate with thin perimeter tape or foam that stays outside the active area. Check that the panel glass is not under bending stress and that the cavity below the top plate clears the panel's rear components and connectors.
 
