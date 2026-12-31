@@ -11,6 +11,13 @@ The **Omega Deck** is designed for focused writing, with features that matter mo
 - **Automatic sync**: seamless backup of every draft.
 - **Split mechanical keyboard**: ergonomic and comfortable for long sessions.
 
+## Using it
+
+- Turn it on and write: the Omega Deck opens today’s journal entry in Neovim.
+- Finish writing by exiting Neovim. The Omega Deck commits and pushes the entry to GitHub, then powers off automatically.
+- If the sync cannot be confirmed, the Omega Deck shows a warning and leaves you in a shell so you can fix the problem or power it off manually.
+- The Omega Deck is either on or off; there is no sleep mode.
+
 ## Model A
 
 It's inspired by the [Micro Journal Rev.4](https://github.com/unkyulee/micro-journal/tree/main/micro-journal-rev-4-esp32), the [Robinson Writerdeck](https://www.reddit.com/r/cyberDeck/comments/1lqqbza/presenting_the_robinson_writerdeck/), and the [Freewrite Alpha](https://getfreewrite.com/products/alpha).
@@ -22,7 +29,7 @@ It's inspired by the [Micro Journal Rev.4](https://github.com/unkyulee/micro-jou
 - Integrated wrist rest
 - LCD or e-ink screen embedded between the two keyboard halves, flush with the top surface
 - Powered by rechargeable batteries
-- Runs Vim on a minimal Linux install
+- Runs Neovim on a minimal Ubuntu Server install
 
 ### Aesthetic Inspiration:
 - Split keyboard like the [Micro Journal Rev.4](https://github.com/unkyulee/micro-journal/tree/main/micro-journal-rev-4-esp32)

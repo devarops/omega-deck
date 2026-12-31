@@ -1,0 +1,246 @@
+---
+- name: Check the Omega Deck environment
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    repo_root: "{{ playbook_dir | dirname | dirname }}"
+    omega_user: omega
+    omega_home: /home/omega
+  tasks:
+    - name: Assert Ubuntu 26.04 LTS
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == 'Ubuntu'
+          - ansible_distribution_version == '26.04'
+          - ansible_distribution_release == 'resolute'
+        fail_msg: "Expected Ubuntu 26.04 LTS (resolute), got {{ ansible_distribution }} {{ ansible_distribution_version }} ({{ ansible_distribution_release }})."
+
+    - name: Read the default systemd target
+      ansible.builtin.command: systemctl get-default
+      register: default_target
+      changed_when: false
+
+    - name: Assert there is no graphical desktop
+      ansible.builtin.assert:
+        that:
+          - default_target.stdout == 'multi-user.target'
+        fail_msg: "Expected multi-user.target (no desktop), got {{ default_target.stdout }}."
+
+    - name: Check for the desktop metapackage
+      ansible.builtin.command: dpkg-query -W ubuntu-desktop
+      register: desktop_package
+      failed_when: false
+      changed_when: false
+
+    - name: Assert ubuntu-desktop is not installed
+      ansible.builtin.assert:
+        that:
+          - desktop_package.rc != 0
+        fail_msg: "ubuntu-desktop must not be installed."
+
+    - name: Check neovim package
+      ansible.builtin.command:
+        argv:
+          - dpkg-query
+          - -W
+          - neovim
+      register: neovim_package
+      failed_when: false
+      changed_when: false
+
+    - name: Check git package
+      ansible.builtin.command:
+        argv:
+          - dpkg-query
+          - -W
+          - git
+      register: git_package
+      failed_when: false
+      changed_when: false
+
+    - name: Resolve the nvim binary
+      ansible.builtin.command: readlink -f /usr/bin/nvim
+      register: nvim_binary
+      failed_when: false
+      changed_when: false
+
+    - name: Check whether nvim is installed via snap
+      ansible.builtin.command: snap list nvim
+      register: nvim_snap
+      failed_when: false
+      changed_when: false
+
+    - name: Assert Neovim and git come from apt packages
+      ansible.builtin.assert:
+        that:
+          - neovim_package.rc == 0
+          - git_package.rc == 0
+          - nvim_binary.rc == 0
+          - nvim_binary.stdout == '/usr/bin/nvim'
+          - nvim_snap.rc != 0
+        fail_msg: "Expected apt-installed neovim at /usr/bin/nvim (not snap) and apt-installed git."
+
+    - name: Check journalot binary
+      ansible.builtin.stat:
+        path: /usr/local/bin/journal
+      register: journalot_binary
+
+    - name: Run journalot help as omega
+      ansible.builtin.command: /usr/local/bin/journal --help
+      become_user: omega
+      environment:
+        HOME: "{{ omega_home }}"
+      register: journalot_help
+      changed_when: false
+
+    - name: Assert journalot is installed
+      ansible.builtin.assert:
+        that:
+          - journalot_binary.stat.exists
+          - journalot_binary.stat.executable
+          - "'journalot' in journalot_help.stdout"
+        fail_msg: "journalot is missing or not executable."
+
+    - name: Check generated locales
+      ansible.builtin.command: locale -a
+      register: generated_locales
+      changed_when: false
+
+    - name: Read default locale
+      ansible.builtin.slurp:
+        src: /etc/default/locale
+      register: default_locale
+
+    - name: Read current timezone
+      ansible.builtin.command: timedatectl show -p Timezone --value
+      register: current_timezone
+      changed_when: false
+
+    - name: Read keyboard configuration
+      ansible.builtin.slurp:
+        src: /etc/default/keyboard
+      register: keyboard_config
+
+    - name: Assert locale, timezone, and keyboard settings
+      ansible.builtin.assert:
+        that:
+          - "'en_US.utf8' in generated_locales.stdout"
+          - "'LANG=en_US.UTF-8' in (default_locale.content | b64decode)"
+          - "current_timezone.stdout == 'America/Los_Angeles'"
+          - "'XKBLAYOUT=\"us\"' in (keyboard_config.content | b64decode)"
+          - "'XKBVARIANT=\"altgr-intl\"' in (keyboard_config.content | b64decode)"
+        fail_msg: "Locale, timezone America/Los_Angeles, or keyboard us/altgr-intl is not configured."
+
+    - name: Read the omega user entry
+      ansible.builtin.command: getent passwd omega
+      register: omega_user_entry
+      changed_when: false
+
+    - name: Assert the omega user exists
+      ansible.builtin.assert:
+        that:
+          - "'/home/omega:/bin/bash' in omega_user_entry.stdout"
+
+    - name: Read omega authorized_keys
+      ansible.builtin.slurp:
+        src: "{{ omega_home }}/.ssh/authorized_keys"
+      register: omega_authorized_keys
+
+    - name: Assert the control-node key is authorized for omega
+      ansible.builtin.assert:
+        that:
+          - "(lookup('file', omega_public_key_path) | trim) in (omega_authorized_keys.content | b64decode)"
+
+    - name: Read installed omega configuration files
+      ansible.builtin.slurp:
+        src: "{{ omega_home }}/{{ item }}"
+      register: installed_omega_files
+      loop:
+        - .gitconfig
+        - .config/nvim/omegadeck.lua
+        - .config/journalot/config
+        - .bash_profile
+
+    - name: Assert installed omega configuration files match the repository
+      ansible.builtin.assert:
+        that:
+          - "(item.content | b64decode) | trim == (lookup('file', repo_root ~ '/target/home/' ~ item.item) | trim)"
+        fail_msg: "Installed file /home/omega/{{ item.item }} differs from target/home/{{ item.item }}."
+      loop: "{{ installed_omega_files.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Check the Omega Deck session wrapper
+      ansible.builtin.stat:
+        path: /usr/local/bin/omega-journal-session
+      register: session_wrapper
+
+    - name: Read the Omega Deck session wrapper
+      ansible.builtin.slurp:
+        src: /usr/local/bin/omega-journal-session
+      register: session_wrapper_content
+
+    - name: Assert the session wrapper matches the repository
+      ansible.builtin.assert:
+        that:
+          - session_wrapper.stat.exists
+          - session_wrapper.stat.executable
+          - "(session_wrapper_content.content | b64decode) | trim == (lookup('file', repo_root ~ '/target/bin/omega-journal-session') | trim)"
+
+    - name: Check poweroff sudoers rule syntax
+      ansible.builtin.command: /usr/sbin/visudo -cf /etc/sudoers.d/omega-poweroff
+      changed_when: false
+
+    - name: Read tty1 auto-login configuration
+      ansible.builtin.slurp:
+        src: /etc/systemd/system/getty@tty1.service.d/autologin.conf
+      register: autologin_config
+
+    - name: Assert tty1 auto-login is configured for omega
+      ansible.builtin.assert:
+        that:
+          - "'--autologin omega' in (autologin_config.content | b64decode)"
+
+    - name: Check the journal repository
+      ansible.builtin.stat:
+        path: /home/omega/repositorios/b00d02_free_writing_2023/.git
+      register: journal_repository
+
+    - name: Read the journal branch
+      ansible.builtin.command: git -C /home/omega/repositorios/b00d02_free_writing_2023 rev-parse --abbrev-ref HEAD
+      become_user: omega
+      environment:
+        HOME: "{{ omega_home }}"
+      register: journal_branch
+      changed_when: false
+
+    - name: Read the journal remote
+      ansible.builtin.command: git -C /home/omega/repositorios/b00d02_free_writing_2023 remote get-url origin
+      become_user: omega
+      environment:
+        HOME: "{{ omega_home }}"
+      register: journal_remote
+      changed_when: false
+
+    - name: Assert the journal repository is cloned on develop
+      ansible.builtin.assert:
+        that:
+          - journal_repository.stat.exists
+          - journal_branch.stdout == 'develop'
+          - journal_remote.stdout == 'git@github.com:devarops/b00d02_free_writing_2023.git'
+        fail_msg: "Journal repository must be cloned at /home/omega/repositorios/b00d02_free_writing_2023 on develop from the SSH remote."
+
+    - name: Smoke-test the Neovim profile headlessly
+      ansible.builtin.command:
+        argv:
+          - nvim
+          - --headless
+          - -u
+          - /home/omega/.config/nvim/omegadeck.lua
+          - +qa
+      become_user: omega
+      environment:
+        HOME: "{{ omega_home }}"
+        TERM: xterm-256color
+      changed_when: false

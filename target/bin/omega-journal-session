@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Runs the writing session and powers off only after GitHub sync is confirmed.
+set -u
+
+CONFIG="$HOME/.config/journalot/config"
+# shellcheck disable=SC1090
+if [ -f "$CONFIG" ]; then
+  . "$CONFIG"
+fi
+
+JOURNAL_DIR="${JOURNAL_DIR:-$HOME/journalot}"
+GIT_BRANCH="${GIT_BRANCH:-main}"
+
+/usr/local/bin/journal
+journal_status=$?
+
+sync_confirmed=0
+if [ "$journal_status" -eq 0 ] && [ -d "$JOURNAL_DIR/.git" ]; then
+  if [ -z "$(git -C "$JOURNAL_DIR" status --porcelain)" ]; then
+    local_head="$(git -C "$JOURNAL_DIR" rev-parse HEAD 2>/dev/null || true)"
+    remote_head="$(git -C "$JOURNAL_DIR" ls-remote origin "refs/heads/$GIT_BRANCH" 2>/dev/null | awk 'NR == 1 { print $1 }')"
+    if [ -n "$local_head" ] && [ "$local_head" = "$remote_head" ]; then
+      sync_confirmed=1
+    fi
+  fi
+fi
+
+if [ "$sync_confirmed" -eq 1 ]; then
+  echo "Journal synced with GitHub. Powering off."
+  if sudo -n /usr/sbin/poweroff; then
+    exit 0
+  fi
+fi
+
+cat >&2 <<EOF
+WARNING: Could not confirm that the journal is synced with GitHub.
+Check the journal manually:
+  cd $JOURNAL_DIR
+  git status
+  git log --oneline -1
+  git ls-remote origin refs/heads/$GIT_BRANCH
+
+Fix the sync error, or turn off the device manually.
+EOF
+
+if [ -t 0 ]; then
+  exec bash -i
+fi
+exit 1
