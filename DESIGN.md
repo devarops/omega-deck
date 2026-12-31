@@ -17,7 +17,7 @@ This edition covers Model A. Future models may change the keyboard, display, com
 
 ## Design inputs and bill of materials
 
-Assembly starts from the Model A design in the Onshape document linked under `README.md` Resources and from an exported enclosure mesh. Record every part, quantity, connector, fastener, and cable in a bill of materials before ordering.
+Assembly starts from the Model A design in the Onshape document linked under `README.md` Resources and from the exported enclosure mesh tracked at `assets/omega-deck_model-a.stl`. Record every part, quantity, connector, fastener, and cable in a bill of materials before ordering.
 
 Model A baselines the build with 60 keys arranged as 5 rows × 6 columns × 2 splits in a split ortholinear layout, a display with a 108.00 × 64.80 mm active area, and Ubuntu, Neovim, and journalot as the software stack. The enclosure also provides hot-swappable Cherry MX-style switches, an integrated wrist rest, the display between the keyboard halves, a rechargeable battery pack, and a Raspberry Pi Zero 2 W as the physical compute target.
 
@@ -27,11 +27,11 @@ Rationale: the CAD model defines the layout, but fasteners, battery, controllers
 
 ## Enclosure preparation
 
-Prepare the enclosure from the current Onshape revision or its STL export. The current `Part Studio 1.stl` export measures 425.73 × 194.20 × 27.00 mm overall.
+Prepare the enclosure from the current Onshape revision or its tracked export, `assets/omega-deck_model-a.stl`. The current export measures 420.50 × 194.20 × 27.00 mm overall.
 
-Inspect the two keyboard bays, the central top-face screen opening, and the bottom-face handle opening. The current exported screen opening is 119.232 × 88.320 mm, centered at X ≈ 199.741 mm and Y ≈ 56.440 mm. The intended screen opening is 6 mm larger than the 108.00 × 64.80 mm active display area in each dimension: 114.00 × 70.80 mm, centered at the same point, giving 3 mm clearance on the top, bottom, left, and right of the active area. Update the CAD model and export before fabricating if the exported opening still measures 119.232 × 88.320 mm.
+Inspect the two keyboard bays, the central top-face screen opening, and the bottom-face handle opening. The current exported screen opening is 114.00 × 70.80 mm at X 140.125–254.125 mm and Y 29.800–100.600 mm, centered at X = 197.125 mm and Y = 65.200 mm. It is 6 mm larger than the 108.00 × 64.80 mm active display area in each dimension, giving 3 mm clearance on the top, bottom, left, and right of the active area. Confirm the export matches these measurements before fabricating.
 
-The bottom-face opening of 119.232 × 40.000 mm at X 140.125–259.357 mm and Y −53.600 to −13.600 mm is the handle, not a screen opening. Check that no support material, burrs, or print artifacts obstruct the screen opening, keyboard bays, handle, or mounting holes.
+The bottom-face opening of 114.000 × 40.000 mm at X 140.125–254.125 mm and Y −53.600 to −13.600 mm is the handle, not a screen opening. Check that no support material, burrs, or print artifacts obstruct the screen opening, keyboard bays, handle, or mounting holes.
 
 Rationale: the enclosure locates the display, keyboard halves, wrist rest, and compute board, so its dimensions and openings must match the latest design before parts are mounted.
 
@@ -103,4 +103,4 @@ We titled `DESIGN.md` the Assembly and Service Manual because one document cover
 
 We chose the Waveshare 5inch HDMI LCD (H) V4 over the original 5inch HDMI LCD (H). Both share the same 121 × 89.48 mm outline and 800×480 panel, but the V4 is the current slimmed-down, HDMI-only, low-power revision; the original H's VGA and audio outputs are unnecessary for a writing device. We accepted the V4's rear backlight switch and lack of OSD brightness controls in exchange for simpler hardware.
 
-We mount the display behind the top plate rather than passing it through the opening. The panel outline is larger than the opening in both dimensions, so this avoids a larger hole and lets the top plate serve as the front bezel. We treat the bottom-face 119.232 × 40.000 mm opening as the handle and keep it free of electronics and cables.
+We mount the display behind the top plate rather than passing it through the opening. The panel outline is larger than the opening in both dimensions, so this avoids a larger hole and lets the top plate serve as the front bezel. We treat the bottom-face 114.000 × 40.000 mm opening as the handle and keep it free of electronics and cables.

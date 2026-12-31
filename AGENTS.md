@@ -10,8 +10,9 @@ The repo keeps two vocabularies:
 - **Omega Deck environment** — the resulting configured machine: Ubuntu Server
   plus Neovim, journalot, configuration, and the omega user session.
 
-The repo carries three documentation files: `README.md` (User Manual),
-`AGENTS.md` (Developer Manual), and `TODO.md` (backlog).
+The repo carries four documentation files: `README.md` (User Manual),
+`AGENTS.md` (Developer Manual), `DESIGN.md` (Assembly and Service Manual), and
+`TODO.md` (backlog).
 
 ## Public interface
 
@@ -29,6 +30,8 @@ alias leaves it for recovery.
 Root is documentation only. Any executable code belongs in `control/` or
 `target/`.
 
+- `assets/` — non-executable design assets:
+  - `omega-deck_model-a.stl` — tracked Model A enclosure mesh export.
 - `control/` — code that runs on the laptop/control node:
   - `Makefile` — public interface above.
   - `scripts/` — `create.sh`, `setup.sh`, `check.sh`, `destroy.sh`, and
