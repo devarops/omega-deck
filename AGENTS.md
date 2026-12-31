@@ -15,18 +15,8 @@ The repo carries three documentation files: `README.md` (User Manual),
 
 ## Public interface
 
-The public interface is the `control/Makefile` targets:
-
-- `make --directory control create` — launches the Multipass VM. It does not run Ansible
-  or configure the environment. It refuses to run if the VM already exists.
-- `make --directory control setup` — runs Ansible and all configuration steps after VM
-  creation, including cloning the journal repository with the forwarded SSH
-  agent. The VM must exist and be running.
-- `make --directory control check` — diagnostics only. It runs the Ansible verification
-  playbook against an already-running VM; it never creates, provisions, or
-  destroys anything.
-- `make --directory control destroy` — deletes the Multipass VM; a no-op if it does not
-  exist.
+The public interface is the `control/Makefile` targets. `DOCS.md` is not
+present, so this manual shows their use in the Workflow section.
 
 The laptop `journal` alias lives in `../dotfiles`, not here. It composes the
 controls: `create` → `setup` → SSH into `omega` with agent forwarding running
@@ -57,9 +47,11 @@ The Neovim profile is owned here and is no longer duplicated in `dotfiles`.
 
 ## Prerequisites (control node)
 
-- Multipass, `ansible-core`, `make`, `git`, and OpenSSH.
+- Multipass, `ansible-core`, `make`, `git`, and OpenSSH. Install Multipass on
+  Ubuntu with `sudo snap install multipass`.
 - An SSH key at `$HOME/.ssh/id_ed25519` with the matching public key; override
-  with `OMEGA_DECK_SSH_KEY`.
+  with `OMEGA_DECK_SSH_KEY`. The Multipass snap cannot read hidden
+  `$HOME/.ssh`, so `create` injects the public key through `multipass exec`.
 - The SSH agent loaded with the key authorized for GitHub; `setup` fails early
   if the agent has no identities.
 - No secrets are stored in this repository. GitHub access uses the forwarded
@@ -67,9 +59,9 @@ The Neovim profile is owned here and is no longer duplicated in `dotfiles`.
 
 ## Omega Deck environment contract
 
-- **Base:** Ubuntu Server 26.04 LTS (`resolute`), no desktop; stock base left
-  untouched in v1. Multipass VM: x86_64, 1 CPU, 512 MB RAM, 5 GB disk, named
-  `omega-deck`.
+- **Base:** Ubuntu Server 26.04 LTS (`resolute`), `multi-user.target`, no
+  desktop; stock base left untouched in v1. Multipass VM: x86_64, 1 CPU,
+  512 MB RAM, 5 GB disk, named `omega-deck`.
 - **Packages/software:** `neovim` from the Ubuntu apt archive (not snap),
   `git`, and journalot installed from the latest GitHub release at provisioning
   time to `/usr/local/bin/journal`. `locales` and `console-setup` are installed
@@ -127,7 +119,9 @@ implicitly.
 There is no test suite or CI. Verification is:
 
 - `make --directory control check` against a running VM, which asserts the environment
-  contract above and runs a headless Neovim config-load smoke test.
+  contract above and runs a headless Neovim config-load smoke test. The check
+  playbook runs `omega` commands through `sudo --set-home --user=omega`;
+  Ansible `become_user` cannot set temporary-file permissions on this target.
 - `bash -n control/scripts/*.sh target/bin/omega-journal-session` for shell
   syntax.
 - `ansible-playbook --syntax-check control/ansible/setup.yml` and
