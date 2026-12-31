@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the writing session and powers off only after GitHub sync is confirmed.
-set -u
+set -o nounset
 
 CONFIG="$HOME/.config/journalot/config"
 # shellcheck disable=SC1090
@@ -16,9 +16,9 @@ journal_status=$?
 
 sync_confirmed=0
 if [ "$journal_status" -eq 0 ] && [ -d "$JOURNAL_DIR/.git" ]; then
-  if [ -z "$(git -C "$JOURNAL_DIR" status --porcelain)" ]; then
-    local_head="$(git -C "$JOURNAL_DIR" rev-parse HEAD 2>/dev/null || true)"
-    remote_head="$(git -C "$JOURNAL_DIR" ls-remote origin "refs/heads/$GIT_BRANCH" 2>/dev/null | awk 'NR == 1 { print $1 }')"
+  if [ -z "$(git --git-dir="$JOURNAL_DIR/.git" --work-tree="$JOURNAL_DIR" status --porcelain)" ]; then
+    local_head="$(git --git-dir="$JOURNAL_DIR/.git" --work-tree="$JOURNAL_DIR" rev-parse HEAD 2>/dev/null || true)"
+    remote_head="$(git --git-dir="$JOURNAL_DIR/.git" ls-remote origin "refs/heads/$GIT_BRANCH" 2>/dev/null | awk 'NR == 1 { print $1 }')"
     if [ -n "$local_head" ] && [ "$local_head" = "$remote_head" ]; then
       sync_confirmed=1
     fi
@@ -27,7 +27,7 @@ fi
 
 if [ "$sync_confirmed" -eq 1 ]; then
   echo "Journal synced with GitHub. Powering off."
-  if sudo -n /usr/sbin/poweroff; then
+  if sudo --non-interactive /usr/sbin/poweroff; then
     exit 0
   fi
 fi

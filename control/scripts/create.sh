@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -o errexit -o nounset -o pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
@@ -7,7 +7,7 @@ require_multipass
 
 if vm_exists; then
   echo "Omega Deck VM '$VM_NAME' already exists." >&2
-  echo "Reconnect to it, or run 'make -C control destroy' to remove it." >&2
+  echo "Reconnect to it, or run 'make --directory control destroy' to remove it." >&2
   exit 1
 fi
 
@@ -24,12 +24,12 @@ echo "Waiting for cloud-init..."
 multipass exec "$VM_NAME" -- cloud-init status --wait
 
 echo "Authorizing the control-node SSH key for the ubuntu user..."
-multipass transfer "${SSH_KEY}.pub" "${VM_NAME}:/tmp/omega-deck-ubuntu.pub"
-multipass exec "$VM_NAME" -- bash -c '
+pubkey_base64="$(base64 --wrap=0 "${SSH_KEY}.pub")"
+multipass exec "$VM_NAME" -- bash -c "
+  set -o errexit
   umask 077
-  mkdir -p "$HOME/.ssh"
-  cat /tmp/omega-deck-ubuntu.pub >> "$HOME/.ssh/authorized_keys"
-  rm -f /tmp/omega-deck-ubuntu.pub
-'
+  mkdir --parents /home/ubuntu/.ssh
+  echo '${pubkey_base64}' | base64 --decode >> /home/ubuntu/.ssh/authorized_keys
+"
 
 echo "VM '${VM_NAME}' created at $(vm_ipv4)."

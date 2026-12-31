@@ -17,15 +17,15 @@ The repo carries three documentation files: `README.md` (User Manual),
 
 The public interface is the `control/Makefile` targets:
 
-- `make -C control create` — launches the Multipass VM. It does not run Ansible
+- `make --directory control create` — launches the Multipass VM. It does not run Ansible
   or configure the environment. It refuses to run if the VM already exists.
-- `make -C control setup` — runs Ansible and all configuration steps after VM
+- `make --directory control setup` — runs Ansible and all configuration steps after VM
   creation, including cloning the journal repository with the forwarded SSH
   agent. The VM must exist and be running.
-- `make -C control check` — diagnostics only. It runs the Ansible verification
+- `make --directory control check` — diagnostics only. It runs the Ansible verification
   playbook against an already-running VM; it never creates, provisions, or
   destroys anything.
-- `make -C control destroy` — deletes the Multipass VM; a no-op if it does not
+- `make --directory control destroy` — deletes the Multipass VM; a no-op if it does not
   exist.
 
 The laptop `journal` alias lives in `../dotfiles`, not here. It composes the
@@ -103,21 +103,21 @@ The Neovim profile is owned here and is no longer duplicated in `dotfiles`.
 ## Workflow
 
 ```shell
-make -C control create
-make -C control setup
-make -C control check     # while the VM is running
-make -C control destroy   # explicit cleanup
+make --directory control create
+make --directory control setup
+make --directory control check     # while the VM is running
+make --directory control destroy   # explicit cleanup
 ```
 
 Typical loop:
 
-1. `make -C control create` launches the fresh constrained VM.
-2. `make -C control setup` provisions it and clones the journal.
-3. While the VM is running, `make -C control check` runs diagnostics from
+1. `make --directory control create` launches the fresh constrained VM.
+2. `make --directory control setup` provisions it and clones the journal.
+3. While the VM is running, `make --directory control check` runs diagnostics from
    another terminal.
 4. A successful writing session powers the VM off; control destroys it.
 5. A failed sync keeps the VM running and drops to a shell for recovery; run
-   `make -C control destroy` only after you are done with it.
+   `make --directory control destroy` only after you are done with it.
 
 `create` refuses while a VM exists, so unsynced writing is never deleted
 implicitly.
@@ -126,7 +126,7 @@ implicitly.
 
 There is no test suite or CI. Verification is:
 
-- `make -C control check` against a running VM, which asserts the environment
+- `make --directory control check` against a running VM, which asserts the environment
   contract above and runs a headless Neovim config-load smoke test.
 - `bash -n control/scripts/*.sh target/bin/omega-journal-session` for shell
   syntax.

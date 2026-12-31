@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -o errexit -o nounset -o pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
@@ -16,13 +16,16 @@ ssh -A \
   -o StrictHostKeyChecking=no \
   -o UserKnownHostsFile=/dev/null \
   "omega@${IP}" 'bash -s' <<'REMOTE'
-set -euo pipefail
+set -o errexit -o nounset -o pipefail
 repo="$HOME/repositorios/b00d02_free_writing_2023"
-mkdir -p "$HOME/repositorios"
+mkdir --parents "$HOME/repositorios"
 if [ -d "$repo/.git" ]; then
-  git -C "$repo" fetch origin develop
-  git -C "$repo" checkout develop
-  git -C "$repo" pull --ff-only origin develop
+  (
+    cd "$repo"
+    git fetch origin develop
+    git checkout develop
+    git pull --ff-only origin develop
+  )
 else
   git clone --branch develop --single-branch \
     git@github.com:devarops/b00d02_free_writing_2023.git "$repo"

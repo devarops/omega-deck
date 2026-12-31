@@ -28,7 +28,7 @@
         fail_msg: "Expected multi-user.target (no desktop), got {{ default_target.stdout }}."
 
     - name: Check for the desktop metapackage
-      ansible.builtin.command: dpkg-query -W ubuntu-desktop
+      ansible.builtin.command: dpkg-query --show ubuntu-desktop
       register: desktop_package
       failed_when: false
       changed_when: false
@@ -43,7 +43,7 @@
       ansible.builtin.command:
         argv:
           - dpkg-query
-          - -W
+          - --show
           - neovim
       register: neovim_package
       failed_when: false
@@ -53,14 +53,14 @@
       ansible.builtin.command:
         argv:
           - dpkg-query
-          - -W
+          - --show
           - git
       register: git_package
       failed_when: false
       changed_when: false
 
     - name: Resolve the nvim binary
-      ansible.builtin.command: readlink -f /usr/bin/nvim
+      ansible.builtin.command: readlink --canonicalize /usr/bin/nvim
       register: nvim_binary
       failed_when: false
       changed_when: false
@@ -87,10 +87,14 @@
       register: journalot_binary
 
     - name: Run journalot help as omega
-      ansible.builtin.command: /usr/local/bin/journal --help
-      become_user: omega
-      environment:
-        HOME: "{{ omega_home }}"
+      ansible.builtin.command:
+        argv:
+          - sudo
+          - --set-home
+          - --user=omega
+          - --
+          - /usr/local/bin/journal
+          - --help
       register: journalot_help
       changed_when: false
 
@@ -103,7 +107,7 @@
         fail_msg: "journalot is missing or not executable."
 
     - name: Check generated locales
-      ansible.builtin.command: locale -a
+      ansible.builtin.command: locale --all-locales
       register: generated_locales
       changed_when: false
 
@@ -113,7 +117,7 @@
       register: default_locale
 
     - name: Read current timezone
-      ansible.builtin.command: timedatectl show -p Timezone --value
+      ansible.builtin.command: timedatectl show --property=Timezone --value
       register: current_timezone
       changed_when: false
 
@@ -189,7 +193,7 @@
           - "(session_wrapper_content.content | b64decode) | trim == (lookup('file', repo_root ~ '/target/bin/omega-journal-session') | trim)"
 
     - name: Check poweroff sudoers rule syntax
-      ansible.builtin.command: /usr/sbin/visudo -cf /etc/sudoers.d/omega-poweroff
+      ansible.builtin.command: /usr/sbin/visudo --check --file /etc/sudoers.d/omega-poweroff
       changed_when: false
 
     - name: Read tty1 auto-login configuration
@@ -208,18 +212,33 @@
       register: journal_repository
 
     - name: Read the journal branch
-      ansible.builtin.command: git -C /home/omega/repositorios/b00d02_free_writing_2023 rev-parse --abbrev-ref HEAD
-      become_user: omega
-      environment:
-        HOME: "{{ omega_home }}"
+      ansible.builtin.command:
+        argv:
+          - sudo
+          - --set-home
+          - --user=omega
+          - --
+          - git
+          - --git-dir=/home/omega/repositorios/b00d02_free_writing_2023/.git
+          - --work-tree=/home/omega/repositorios/b00d02_free_writing_2023
+          - rev-parse
+          - --abbrev-ref
+          - HEAD
       register: journal_branch
       changed_when: false
 
     - name: Read the journal remote
-      ansible.builtin.command: git -C /home/omega/repositorios/b00d02_free_writing_2023 remote get-url origin
-      become_user: omega
-      environment:
-        HOME: "{{ omega_home }}"
+      ansible.builtin.command:
+        argv:
+          - sudo
+          - --set-home
+          - --user=omega
+          - --
+          - git
+          - --git-dir=/home/omega/repositorios/b00d02_free_writing_2023/.git
+          - remote
+          - get-url
+          - origin
       register: journal_remote
       changed_when: false
 
@@ -234,13 +253,15 @@
     - name: Smoke-test the Neovim profile headlessly
       ansible.builtin.command:
         argv:
+          - sudo
+          - --set-home
+          - --user=omega
+          - --
+          - env
+          - TERM=xterm-256color
           - nvim
           - --headless
           - -u
           - /home/omega/.config/nvim/omegadeck.lua
           - +qa
-      become_user: omega
-      environment:
-        HOME: "{{ omega_home }}"
-        TERM: xterm-256color
       changed_when: false

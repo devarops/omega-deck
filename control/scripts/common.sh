@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Shared control-node helpers. This file runs on the laptop, never on the Omega.
 
-set -euo pipefail
+set -o errexit -o nounset -o pipefail
 
 CONTROL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_DIR="$(cd "$CONTROL_DIR/.." && pwd)"
@@ -77,10 +77,10 @@ run_playbook() {
   local ip="$2"
 
   ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook \
-    -i "${ip}," \
-    -u ubuntu \
-    -e "ansible_ssh_private_key_file=${SSH_KEY}" \
-    -e "ansible_python_interpreter=/usr/bin/python3" \
-    -e "omega_public_key_path=${SSH_KEY}.pub" \
+    --inventory "${ip}," \
+    --user ubuntu \
+    --extra-vars "ansible_ssh_private_key_file=${SSH_KEY}" \
+    --extra-vars "ansible_python_interpreter=/usr/bin/python3" \
+    --extra-vars "omega_public_key_path=${SSH_KEY}.pub" \
     "$CONTROL_DIR/ansible/${playbook}"
 }

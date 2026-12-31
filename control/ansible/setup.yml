@@ -29,8 +29,17 @@
         update_cache: true
         cache_valid_time: 3600
 
+    - name: Read the default systemd target
+      ansible.builtin.command: systemctl get-default
+      register: current_default_target
+      changed_when: false
+
+    - name: Set the default systemd target to multi-user
+      ansible.builtin.command: systemctl set-default multi-user.target
+      when: current_default_target.stdout != 'multi-user.target'
+
     - name: Check generated locales
-      ansible.builtin.command: locale -a
+      ansible.builtin.command: locale --all-locales
       register: generated_locales
       changed_when: false
 
@@ -47,7 +56,7 @@
         mode: "0644"
 
     - name: Read current timezone
-      ansible.builtin.command: timedatectl show -p Timezone --value
+      ansible.builtin.command: timedatectl show --property=Timezone --value
       register: current_timezone
       changed_when: false
 
@@ -106,7 +115,7 @@
         owner: root
         group: root
         mode: "0440"
-        validate: /usr/sbin/visudo -cf %s
+        validate: /usr/sbin/visudo --check --file %s
 
     - name: Create omega configuration directories
       ansible.builtin.file:
