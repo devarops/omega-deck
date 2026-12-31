@@ -20,8 +20,6 @@ The **Omega Deck** is designed for focused writing, with features that matter mo
 
 ## Model A
 
-It's inspired by the [Micro Journal Rev.4](https://github.com/unkyulee/micro-journal/tree/main/micro-journal-rev-4-esp32), the [Robinson Writerdeck](https://www.reddit.com/r/cyberDeck/comments/1lqqbza/presenting_the_robinson_writerdeck/), and the [Freewrite Alpha](https://getfreewrite.com/products/alpha).
-
 ### Design Highlights
 
 - 60-key ortholinear split layout, similar to the _Nyquist by Keebio_, the _SP50 by KPrepublic_, or the _Sunder E60 HE_
@@ -32,7 +30,7 @@ It's inspired by the [Micro Journal Rev.4](https://github.com/unkyulee/micro-jou
 - Runs Neovim on a minimal Ubuntu Server install
 
 ### Aesthetic Inspiration:
-- Split keyboard like the [Micro Journal Rev.4](https://github.com/unkyulee/micro-journal/tree/main/micro-journal-rev-4-esp32)
+- Split keyboard like the [Micro Journal Rev.4](https://github.com/unkyulee/micro-journal/blob/main/rev.4/4.0/readme.md)
 - Handle for portability like the [Robinson Writerdeck](https://www.reddit.com/r/cyberDeck/comments/1lqqbza/presenting_the_robinson_writerdeck/)
 - Flat, simple, slate–style look, like the [Freewrite Alpha](https://getfreewrite.com/products/alpha)
 
